@@ -1,0 +1,97 @@
+{
+  "version": "0.1.0",
+  "keywords": [
+    "strapi",
+    "strapi-plugin",
+    "tribune-desk",
+    "newsroom",
+    "webhook"
+  ],
+  "type": "commonjs",
+  "exports": {
+    "./package.json": "./package.json",
+    "./strapi-admin": {
+      "types": "./dist/admin/src/index.d.ts",
+      "source": "./admin/src/index.ts",
+      "import": "./dist/admin/index.mjs",
+      "require": "./dist/admin/index.js",
+      "default": "./dist/admin/index.js"
+    },
+    "./strapi-server": {
+      "types": "./dist/server/src/index.d.ts",
+      "source": "./server/src/index.ts",
+      "import": "./dist/server/index.mjs",
+      "require": "./dist/server/index.js",
+      "default": "./dist/server/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "README.pl.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "strapi-plugin build",
+    "watch": "strapi-plugin watch",
+    "watch:link": "strapi-plugin watch:link",
+    "verify": "strapi-plugin verify",
+    "test:ts:front": "tsc -p admin/tsconfig.json",
+    "test:ts:back": "tsc -p server/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "sanitize-html": "2.18.2",
+    "htmlparser2": "12.0.0"
+  },
+  "devDependencies": {
+    "@strapi/strapi": "^5.64.0",
+    "@strapi/sdk-plugin": "^6.1.1",
+    "prettier": "^3.10.1",
+    "@strapi/design-system": "^2.4.0",
+    "@strapi/icons": "^2.4.0",
+    "react-intl": "^6.8.9",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6",
+    "styled-components": "^6.7.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@strapi/typescript-utils": "^5.64.0",
+    "typescript": "^5.9.3",
+    "vitest": "5.1.2",
+    "@types/sanitize-html": "2.16.2"
+  },
+  "peerDependencies": {
+    "@strapi/strapi": "^5.0.0",
+    "@strapi/design-system": "^2.0.0",
+    "@strapi/icons": "^2.0.0",
+    "react": "^17.0.0 || ^18.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0",
+    "react-router-dom": "^6.0.0",
+    "styled-components": "^6.0.0",
+    "react-intl": "^6.0.0"
+  },
+  "strapi": {
+    "kind": "plugin",
+    "name": "tribunedesk",
+    "displayName": "Tribune Desk",
+    "description": "Articles, links back, categories and the media library from Tribune Desk."
+  },
+  "name": "strapi-plugin-tribunedesk",
+  "description": "Tribune Desk for Strapi 5: receives articles from Tribune Desk as drafts, scheduled or published posts, reports links back, syncs categories, tags and the media library.",
+  "license": "MIT",
+  "author": "Tribune Desk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tribunedesk/tribunedesk-strapi.git"
+  },
+  "homepage": "https://github.com/Tribunedesk/tribunedesk-strapi#readme",
+  "bin": {
+    "tribunedesk": "bin/tribunedesk.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
