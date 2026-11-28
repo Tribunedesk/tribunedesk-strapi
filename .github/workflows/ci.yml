@@ -1,0 +1,92 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: strapi
+          POSTGRES_PASSWORD: strapi
+          POSTGRES_DB: strapi
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U strapi" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STRAPI_TELEMETRY_DISABLED: 'true'
+      TDKIT: uvx --from git+https://github.com/Tribunedesk/tribunedesk-cms-kit@v1.8.2 tdkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Plugin, type checks and unit tests
+        run: |
+          npm ci
+          npm run test:ts:back
+          npm run test:ts:front
+          npm test
+          npm run build
+          npm run verify
+          mkdir -p .pack && npm pack --pack-destination .pack
+
+      - name: Demo app with the packed plugin
+        working-directory: demo
+        run: |
+          npm ci
+          npm install --no-save ../.pack/strapi-plugin-tribunedesk-*.tgz
+          cat > .env <<EOF
+          HOST=127.0.0.1
+          PORT=1337
+          APP_KEYS=ci-key-1,ci-key-2
+          API_TOKEN_SALT=ci-salt
+          ADMIN_JWT_SECRET=ci-admin-jwt
+          TRANSFER_TOKEN_SALT=ci-transfer
+          JWT_SECRET=ci-jwt
+          ENCRYPTION_KEY=ci-encryption-key-0000000000000000
+          DATABASE_CLIENT=postgres
+          DATABASE_HOST=127.0.0.1
+          DATABASE_PORT=5432
+          DATABASE_NAME=strapi
+          DATABASE_USERNAME=strapi
+          DATABASE_PASSWORD=strapi
+          TD_API_BASE=http://127.0.0.1:8787
+          TD_CMS_TOKEN=tdcms_mock
+          TD_WEBHOOK_SECRET=whsec_dGRraXQtbW9jay1zaWduaW5nLXNlY3JldC0wMDAwMDA=
+          TD_SITE_URL=http://localhost:3000
+          TD_ADMIN_URL=http://localhost:1337
+          EOF
+
+      - name: tdkit check, levels 1-4
+        run: |
+          DOCS=$($TDKIT docs | python3 -c 'import json,sys; print(json.load(sys.stdin)["path"])')
+          CA=$(uv run --with git+https://github.com/Tribunedesk/tribunedesk-cms-kit@v1.8.2 python -c 'import pathlib, tdkit; print(pathlib.Path(tdkit.__file__).parent / "mock" / "tls" / "ca.pem")')
+          TD_CA_BUNDLE="$CA" ./scripts/demo-server.sh > strapi.log 2>&1 &
+          timeout 180 bash -c 'until grep -q "Strapi started successfully" strapi.log; do sleep 2; done' || (cat strapi.log; exit 1)
+          mkdir -p .tribunedesk
+          TDKIT_CMD="$TDKIT" TD_DOCS="$DOCS" REPORT=../.tribunedesk/tdkit-report.json ./scripts/check.sh 1,2,3,4
+
+      - name: Strapi log
+        if: failure()
+        run: tail -200 strapi.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tdkit-report
+          path: .tribunedesk/tdkit-report.json
+          if-no-files-found: ignore

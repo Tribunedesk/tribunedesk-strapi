@@ -1,0 +1,23 @@
+{
+  "contract": "3.9.0-draft",
+  "levels": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "delivery": "webhook",
+  "cms": "strapi",
+  "kit": "1.8.2",
+  "conformance": {
+    "date": "2026-11-28",
+    "kit": "1.8.2",
+    "contract": "3.9.0-draft",
+    "passed": [
+      1,
+      2,
+      3,
+      4
+    ]
+  }
+}

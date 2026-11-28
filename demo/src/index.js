@@ -23,7 +23,8 @@ async function seed(strapi) {
 
   const store = strapi.store({ type: 'plugin', name: 'tribunedesk' });
   const settings = (await store.get({ key: 'settings' })) || {};
-  if (!settings.defaultAuthor) await store.set({ key: 'settings', value: { ...settings, defaultAuthor: first.documentId } });
+  // The demo turns the media library sync on from the start (level 4).
+  await store.set({ key: 'settings', value: { mediaEnabled: true, ...settings, defaultAuthor: settings.defaultAuthor || first.documentId } });
   strapi.log.info('[demo] seeded authors, categories and tags');
 }
 

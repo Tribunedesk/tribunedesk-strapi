@@ -8,6 +8,21 @@
 // one command, prints its result as JSON on stdout and exits. Strapi's own log goes to
 // stderr, so stdout stays JSON.
 
+const { spawnSync } = require('node:child_process');
+
+// tdkit gives its commands the mock's test CA as TD_CA_BUNDLE. Node reads extra CAs only
+// when a process starts, so the command runs itself again with NODE_EXTRA_CA_CERTS. This
+// happens only when TD_CA_BUNDLE is set, which tdkit does in tests; never set it in
+// production.
+if (process.env.TD_CA_BUNDLE && process.env.NODE_EXTRA_CA_CERTS !== process.env.TD_CA_BUNDLE) {
+  const child = spawnSync(process.execPath, [__filename, ...process.argv.slice(2)], {
+    stdio: 'inherit',
+    env: { ...process.env, NODE_EXTRA_CA_CERTS: process.env.TD_CA_BUNDLE },
+  });
+  process.exitCode = child.status === null ? 1 : child.status;
+  return;
+}
+
 process.env.TRIBUNEDESK_CLI = '1';
 process.env.STRAPI_TELEMETRY_DISABLED = 'true';
 
@@ -28,10 +43,16 @@ async function main() {
     code = 1;
   }
   await app.destroy().catch(() => undefined);
-  process.exit(code);
+  // No process.exit(): on Windows it can abort the process while sharp (Strapi's image
+  // library) still has threads, and the exit code is lost. Let the event loop end.
+  process.exitCode = code;
+  setTimeout(() => {
+    process.stderr.write('tribunedesk: handles still open after the command; exiting.\n');
+    process.kill(process.pid, 'SIGTERM');
+  }, 15_000).unref();
 }
 
 main().catch((error) => {
   process.stderr.write(`tribunedesk: ${error && error.stack ? error.stack : error}\n`);
-  process.exit(1);
+  process.exitCode = 1;
 });

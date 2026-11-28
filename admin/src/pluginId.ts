@@ -1,1 +1,1 @@
-export const PLUGIN_ID = "plugin-init";
+export const PLUGIN_ID = 'tribunedesk';
