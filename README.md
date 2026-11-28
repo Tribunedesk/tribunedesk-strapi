@@ -120,6 +120,42 @@ scripts/demo-server.sh &      # the demo app in demo/, with the mock's CA in TD_
 TD_DOCS=<path from tdkit docs> scripts/check.sh 1,2,3,4
 ```
 
+## The demo's content model, and why
+
+`demo/` holds the most standard news model we could find for Strapi 5, so the plugin is shown
+without assumptions about one publisher's schema:
+
+- `article` (Draft & Publish): `title`, `slug` (uid), `lead`, `content` (rich text), `cover`
+  (one image), `author` (an `author` collection), `category` (one), `tags` (many), `seo` (the
+  `shared.seo` component), `noFacebook` (boolean), `aiProvenance` (JSON).
+- **SEO as a component, not a plugin.** Strapi 5 has no official SEO plugin; its own example
+  templates (blog, corporate) model SEO as a `shared.seo` component with `metaTitle` and
+  `metaDescription`, which is what the field mapping points to (`seo.metaTitle`).
+- **i18n off.** Internationalization is part of Strapi 5's core, but turning it on is a decision
+  of each site. The demo article is not localized; the plugin handles a localized one (the
+  delivery's `language` becomes the locale when the site has it). Revisit when a client's schema
+  is localized.
+
+Another schema is a matter of the field mapping on the settings screen.
+
+## Strapi 4
+
+The plugin targets Strapi 5. A Strapi 4 version keeps the protocol code (`server/src/lib`, the
+delivery steps, the jobs, the media sync) and changes the Strapi glue:
+
+| Here (Strapi 5) | In Strapi 4 |
+|---|---|
+| Document Service (`strapi.documents(uid)`), `documentId`, draft and published rows | Entity Service (`strapi.entityService`), numeric `id`, one row with `publishedAt` (publish = set `publishedAt`, a draft = `null`) |
+| Publish hook: `strapi.documents.use()` middleware on `publish` | Lifecycle `afterUpdate` / `afterCreate` on the article model, comparing `publishedAt` before and after |
+| A published post filled on both rows (`fillPublic`) | An ordinary update of the one row |
+| `strapi.cron.add()` (always running) | `strapi.cron.add()` exists; check on the client's version whether its tasks need `cron.enabled: true` in `config/server.js` (Strapi 4 defaults it to `false`) |
+| Raw models with unique indexes (`strapi.get('models').add`) | Not available to plugins; a plugin content type plus a unique index from a migration in `database/migrations` |
+| Raw body: `strapi.server.use()` in `register()` runs before `strapi::body` | The same (Strapi 4 also mounts app middlewares at bootstrap); check `strapi.server.use` order on the client's version |
+| Admin: `@strapi/strapi/admin` (`useFetchClient`, `Layouts`, `Page`), Design System v2 | `@strapi/helper-plugin` (`useFetchClient`, `request`), Design System v1 components |
+| Plugin build: `@strapi/sdk-plugin` | `@strapi/pack-up` or the Strapi 4 plugin generator |
+| i18n locale on create: `locale` parameter of the Document Service | `locale` in the entity data; localizations as separate entries |
+| Upload: `plugin::upload.file`, `upload.updateFileInfo` | Same names |
+
 ## Limitations
 
 - Webhook mode only: read mode (a site without a public address) is not built.

@@ -97,6 +97,30 @@ renderuj ją jako HTML.
 `npx tribunedesk inspect|publish|taxonomy-sync|sync|media-inspect|media-add|media-edit|media-delete|reset|jobs`
 (opis w [README.md](README.md#developer-commands)). Każda uruchamia Strapi bez serwera HTTP (5–10 s).
 
+## Model treści demo i dlaczego taki
+
+`demo/` ma najbardziej standardowy model newsowy dla Strapi 5, żeby pokazać wtyczkę bez założeń o
+schemacie jednego wydawcy: `article` (Draft & Publish) z `title`, `slug`, `lead`, `content` (rich
+text), `cover`, `author`, `category`, `tags`, `seo` (komponent `shared.seo`), `noFacebook`,
+`aiProvenance` (JSON).
+
+- **SEO jako komponent, nie wtyczka.** Strapi 5 nie ma oficjalnej wtyczki SEO; jego własne
+  szablony przykładowe modelują SEO komponentem `shared.seo` (`metaTitle`, `metaDescription`).
+- **i18n wyłączone.** Internacjonalizacja jest w rdzeniu Strapi 5, ale jej włączenie to decyzja
+  serwisu. Artykuł demo nie jest lokalizowany; wtyczka obsługuje lokalizowany (`language` z dostawy
+  staje się locale, jeśli serwis je ma). Do zmiany, gdy schemat klienta będzie lokalizowany.
+
+Inny schemat to kwestia mapowania pól na ekranie ustawień.
+
+## Strapi 4
+
+Wtyczka celuje w Strapi 5. Wersja dla Strapi 4 zostawia kod protokołu (`server/src/lib`, kroki
+dostawy, zadania, synchronizację mediów) i zmienia warstwę Strapi: Entity Service zamiast Document
+Service (jeden wiersz z `publishedAt` zamiast szkicu i wersji opublikowanej), hook publikacji przez
+lifecycle `afterUpdate`/`afterCreate` zamiast `strapi.documents.use()`, `cron.enabled: true` w
+konfiguracji, unikalny indeks z migracji zamiast surowego modelu, admin na `@strapi/helper-plugin`
+i Design System v1. Pełna tabela: [README.md](README.md#strapi-4).
+
 ## Ograniczenia
 
 - Tylko tryb webhooka: tryb odczytu (serwis bez publicznego adresu) nie jest zbudowany.
