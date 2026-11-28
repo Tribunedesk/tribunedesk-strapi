@@ -1,0 +1,33 @@
+name: demo-image
+
+# Builds the sandbox image (demo app + the plugin from this commit) and pushes it to
+# GHCR. Deploying it to the sandbox is a separate, manual step (deploy/sandbox/README.md).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/tribunedesk/tribunedesk-strapi-demo:${{ github.sha }}
+            ghcr.io/tribunedesk/tribunedesk-strapi-demo:main
+          labels: org.opencontainers.image.source=https://github.com/Tribunedesk/tribunedesk-strapi

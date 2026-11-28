@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads
+  namespace: tribunedesk-strapi-demo
+spec:
+  storageClassName: csi-rbd-sc
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: strapi
+  namespace: tribunedesk-strapi-demo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: strapi }
+  template:
+    metadata:
+      labels: { app: strapi }
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: strapi
+          image: ghcr.io/tribunedesk/tribunedesk-strapi-demo:main
+          imagePullPolicy: Always
+          ports: [{ containerPort: 1337 }]
+          env:
+            - { name: HOST, value: 0.0.0.0 }
+            - { name: PORT, value: "1337" }
+            - { name: PUBLIC_URL, value: https://demo-strapi.tribunedesk.com }
+            - { name: IS_PROXIED, value: "true" }
+            - { name: DATABASE_CLIENT, value: postgres }
+            - { name: DATABASE_HOST, value: postgres }
+            - { name: DATABASE_PORT, value: "5432" }
+            - { name: DATABASE_NAME, value: strapi }
+            - { name: DATABASE_USERNAME, value: strapi }
+            - { name: TD_SITE_URL, value: https://demo-strapi.tribunedesk.com }
+            - { name: TD_ADMIN_URL, value: https://demo-strapi.tribunedesk.com }
+            - { name: TD_MEDIA_BASE_URL, value: https://demo-strapi.tribunedesk.com }
+          # Strapi's own secrets, the database password and the Tribune Desk secret and
+          # token (empty until the demo newsroom's values are set; they can also be pasted
+          # in Settings → Tribune Desk). Created by make-secret.py, never in the repository.
+          envFrom:
+            - secretRef: { name: strapi-demo }
+          readinessProbe:
+            httpGet: { path: /_health, port: 1337 }
+            periodSeconds: 10
+            failureThreshold: 30
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 1536Mi }
+          volumeMounts:
+            - { name: uploads, mountPath: /app/public/uploads }
+      volumes:
+        - name: uploads
+          persistentVolumeClaim: { claimName: uploads }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: strapi
+  namespace: tribunedesk-strapi-demo
+spec:
+  selector: { app: strapi }
+  ports: [{ port: 80, targetPort: 1337 }]

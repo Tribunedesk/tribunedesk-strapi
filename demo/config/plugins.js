@@ -22,6 +22,12 @@ const deniedTypes = [
 ];
 
 module.exports = () => ({
+  // The plugin is installed from the packed tarball (CI, the Docker image) or copied in by
+  // scripts/dev-reload.sh, not listed in package.json, so it is enabled here.
+  tribunedesk: {
+    enabled: true,
+    resolve: './node_modules/strapi-plugin-tribunedesk',
+  },
   'users-permissions': {
     config: {
       jwtManagement: 'refresh',

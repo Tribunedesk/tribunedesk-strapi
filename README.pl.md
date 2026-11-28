@@ -35,7 +35,9 @@ npm run start
 ```
 
 Strapi sam włącza zainstalowaną wtyczkę. Przy pierwszym starcie wtyczka zakłada własne tabele
-(`tribunedesk_*`).
+(`tribunedesk_*`). Strapi usuwa tabele wtyczki, której przy kolejnym starcie już nie ładuje, więc
+odinstalowanie usuwa jej stan (który artykuł jest którym wpisem, pary mediów, kolejki); przed
+odinstalowaniem zrób kopię bazy.
 
 ## Konfiguracja
 

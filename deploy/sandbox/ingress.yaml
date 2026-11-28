@@ -1,0 +1,28 @@
+# Cloudflare proxies *.tribunedesk.com to this cluster's ingress and terminates TLS (Flexible),
+# so there is no tls: block and no DNS record to add: the wildcard already reaches nginx.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: strapi
+  namespace: tribunedesk-strapi-demo
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: "32m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Robots-Tag: noindex, nofollow";
+    nginx.ingress.kubernetes.io/server-snippet: |
+      location = /robots.txt {
+        add_header Content-Type "text/plain";
+        return 200 "User-agent: *\nDisallow: /\n";
+      }
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: demo-strapi.tribunedesk.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: strapi, port: { number: 80 } }

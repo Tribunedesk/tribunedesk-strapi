@@ -1,0 +1,15 @@
+.git
+.claude
+.github
+.pack
+.tribunedesk
+node_modules
+dist
+demo/node_modules
+demo/.env
+demo/build
+demo/dist
+demo/.strapi
+demo/.tmp
+demo/public/uploads/*
+!demo/public/uploads/.gitkeep

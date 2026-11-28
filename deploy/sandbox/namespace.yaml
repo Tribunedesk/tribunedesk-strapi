@@ -1,0 +1,6 @@
+# The Tribune Desk × Strapi demo (sandbox). Its own namespace: nothing here touches other
+# services on the cluster. Demo data only.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tribunedesk-strapi-demo

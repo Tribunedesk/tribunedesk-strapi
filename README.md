@@ -35,7 +35,9 @@ npm run start
 ```
 
 Strapi enables an installed plugin by itself. The plugin adds its own tables
-(`tribunedesk_*`) on the first start.
+(`tribunedesk_*`) on the first start. Strapi drops the tables of a plugin that is no longer
+loaded at the next start, so removing the plugin removes its state (which article is which post,
+the media pairs, the queues); keep a database backup before you uninstall it.
 
 ## Configure
 
