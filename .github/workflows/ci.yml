@@ -75,10 +75,10 @@ jobs:
         run: |
           DOCS=$($TDKIT docs | python3 -c 'import json,sys; print(json.load(sys.stdin)["path"])')
           CA=$(uv run --with git+https://github.com/Tribunedesk/tribunedesk-cms-kit@v1.8.2 python -c 'import pathlib, tdkit; print(pathlib.Path(tdkit.__file__).parent / "mock" / "tls" / "ca.pem")')
-          TD_CA_BUNDLE="$CA" ./scripts/demo-server.sh > strapi.log 2>&1 &
+          TD_CA_BUNDLE="$CA" bash ./scripts/demo-server.sh > strapi.log 2>&1 &
           timeout 180 bash -c 'until grep -q "Strapi started successfully" strapi.log; do sleep 2; done' || (cat strapi.log; exit 1)
           mkdir -p .tribunedesk
-          TDKIT_CMD="$TDKIT" TD_DOCS="$DOCS" REPORT=../.tribunedesk/tdkit-report.json ./scripts/check.sh 1,2,3,4
+          TDKIT_CMD="$TDKIT" TD_DOCS="$DOCS" REPORT=../.tribunedesk/tdkit-report.json bash ./scripts/check.sh 1,2,3,4
 
       - name: Strapi log
         if: failure()
